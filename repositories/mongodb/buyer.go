@@ -47,6 +47,24 @@ func (r *buyerRepo) Store(buyer *models.Buyer) (uid primitive.ObjectID, err erro
 	return
 }
 
+func (r *buyerRepo) GetAll() (res []models.Buyer, err error) {
+	collection := r.Instance.Collection("buyer")
+
+	ctx, cancel := context.WithTimeout(context.Background(), configs.Constant.TimeoutOnSeconds*time.Second)
+	defer cancel()
+
+	cursor, err := collection.Find(ctx, bson.M{})
+	if err != nil {
+		return
+	}
+
+	if err = cursor.All(ctx, &res); err != nil {
+		return
+	}
+
+	return
+}
+
 func (r *buyerRepo) GetByOID(oid primitive.ObjectID) (res *models.Buyer, err error) {
 	collection := r.Instance.Collection("buyer")
 
